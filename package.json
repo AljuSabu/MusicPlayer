@@ -9,7 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@vercel/functions": "^3.12.1",
     "lucide-react": "^1.66.0",
+    "mongodb": "^7.9.1",
     "next": "16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"
