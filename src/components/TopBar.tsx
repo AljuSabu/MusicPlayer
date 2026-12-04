@@ -1,34 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Settings,
-  LogOut,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import SearchBox from "@/components/SearchBox";
+import UserMenu from "@/components/auth/UserMenu";
 
 export default function TopBar() {
   const router = useRouter();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   return (
     <header className="relative z-40 hidden h-16 shrink-0 items-center justify-between gap-6 border-b border-white/8 bg-[#0B0F0E] px-8 md:flex">
@@ -57,63 +35,8 @@ export default function TopBar() {
       </div>
 
       {/* User menu */}
-      <div
-        className="relative flex shrink-0 items-center gap-3"
-        ref={dropdownRef}
-      >
-        <button
-          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          aria-expanded={isDropdownOpen}
-          aria-label="User account menu"
-          className="flex items-center gap-2 rounded-full border border-white/8 bg-surface p-1.5 pr-2.5 transition-colors duration-150 hover:border-white/20 hover:bg-[#1B2421]"
-        >
-          <div className="brand-gradient flex h-7 w-7 items-center justify-center rounded-full p-0.5">
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0B0F0E] text-xs font-bold text-[#4CD964]">
-              AR
-            </div>
-          </div>
-
-          <span className="hidden text-xs font-semibold text-white sm:inline">
-            Alex R.
-          </span>
-          <ChevronDown
-            className={`h-3.5 w-3.5 text-[#A3B1AC] transition-transform duration-200 ${
-              isDropdownOpen ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-
-        {isDropdownOpen && (
-          <div className="animate-fadeIn absolute right-0 top-12 z-50 w-64 rounded-2xl border border-white/12 bg-surface py-2 shadow-[0_16px_40px_rgba(0,0,0,0.8)]">
-            <div className="border-b border-white/6 px-4 py-2.5">
-              <p className="text-xs font-bold text-white">Alex Rivera</p>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#4CD964]" />
-                <p className="text-[11px] font-medium text-[#4CD964]">
-                  Free plan
-                </p>
-              </div>
-            </div>
-
-            <div className="py-1">
-              <button
-                onClick={() => setIsDropdownOpen(false)}
-                className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs text-[#A3B1AC] transition-colors hover:bg-white/4 hover:text-white"
-              >
-                <Settings className="h-4 w-4 text-[#6B7A75]" />
-                <span>Settings</span>
-              </button>
-
-              <button
-                onClick={() => setIsDropdownOpen(false)}
-                className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs text-error transition-colors hover:bg-error/10"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
-        )}
+      <div className="flex shrink-0 items-center">
+        <UserMenu />
       </div>
     </header>
   );

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import UserMenu from "@/components/auth/UserMenu";
 
 const ROOT_PATHS = ["/", "/search", "/library"];
 
@@ -19,7 +20,7 @@ export default function MobileHeader() {
   };
 
   return (
-    <header className="shrink-0 border-b border-white/6 bg-[#0B0F0E] pt-[env(safe-area-inset-top)] md:hidden">
+    <header className="relative z-40 shrink-0 border-b border-white/6 bg-[#0B0F0E] pt-[env(safe-area-inset-top)] md:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <div className="flex items-center gap-1">
           {!isRoot && (
@@ -42,14 +43,7 @@ export default function MobileHeader() {
           </Link>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="brand-gradient flex h-8 w-8 items-center justify-center rounded-full p-0.5"
-        >
-          <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0B0F0E] text-[10px] font-bold text-[#4CD964]">
-            AR
-          </div>
-        </div>
+        <UserMenu compact />
       </div>
     </header>
   );
