@@ -11,8 +11,8 @@ import {
   type RefObject,
 } from "react";
 import type { Track } from "@/types/music";
-import { lookupTrack, registerTracks } from "@/lib/track-registry";
-import { forgetTrack, saveTracks } from "@/lib/liked-store";
+import { registerTracks } from "@/lib/track-registry";
+import { useLikes } from "@/lib/use-likes";
 
 type PlayerContextValue = {
   currentTrack: Track | null;
@@ -57,9 +57,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [isMuted, setIsMuted] = useState(false);
   const [isShuffle, setIsShuffle] = useState(false);
   const [isRepeat, setIsRepeat] = useState(false);
-  const [likedIds, setLikedIds] = useState<string[]>([]);
-  const [likesReady, setLikesReady] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const { likedIds, likesReady, toggleLike } = useLikes();
 
   const currentTrack = queueIndex >= 0 ? (queue[queueIndex] ?? null) : null;
   const trackId = currentTrack?.id;
@@ -81,18 +80,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.volume = volume / 100;
     audio.muted = isMuted;
   }, [volume, isMuted]);
-
-  // Load liked songs from the browser on first render
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("vibra:liked");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setLikedIds(JSON.parse(raw));
-    } catch {
-      // ignore storage errors
-    }
-    setLikesReady(true);
-  }, []);
 
   const openNowPlaying = useCallback(() => setNowPlayingOpen(true), []);
   const closeNowPlaying = useCallback(() => setNowPlayingOpen(false), []);
@@ -172,30 +159,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const setVolume = useCallback((value: number) => {
     setVolumeState(value);
     if (value > 0) setIsMuted(false);
-  }, []);
-
-  const toggleLike = useCallback((id: string) => {
-    setLikedIds((prevIds) => {
-      const liking = !prevIds.includes(id);
-
-      // Keep a copy of the song so Liked Songs never needs the API for it
-      if (liking) {
-        const track = lookupTrack(id);
-        if (track) saveTracks([track]);
-      } else {
-        forgetTrack(id);
-      }
-
-      const updated = liking
-        ? [...prevIds, id]
-        : prevIds.filter((x) => x !== id);
-      try {
-        localStorage.setItem("vibra:liked", JSON.stringify(updated));
-      } catch {
-        // ignore storage errors
-      }
-      return updated;
-    });
   }, []);
 
   const handleEnded = () => {
